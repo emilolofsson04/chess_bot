@@ -1,0 +1,16 @@
+#ifndef TIMEMAN_H
+#define TIMEMAN_H
+
+#include <time.h>
+#include "search.h"
+
+static inline Time_ns get_time_ns(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (Time_ns)ts.tv_sec * 1000000000ULL + ((Time_ns)(ts.tv_nsec));
+}
+
+int check_limits(SearchState *search);
+void time_man(SearchState *search, SearchVibes *vibe);
+
+#endif
