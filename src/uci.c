@@ -20,7 +20,7 @@ int move_to_string(const Move move, Move_str move_str) {
     Square from = move_from(move);
     Square to = move_to(move);
 
-    const char promo_char[] = "nbrq";
+    const char promo_char[] = "pnbrq";
 
     if (is_promotion(move)) {
         sprintf(move_str, "%c%d%c%d%c",
@@ -179,6 +179,8 @@ static void* start_search(void *arg) {
 
 void parse_go(char* command, GameState *game) {
 
+    /* This function is very ugly */
+
     searching = 1;
     stop_search = 0;
 
@@ -196,7 +198,34 @@ void parse_go(char* command, GameState *game) {
     if (movetime_ptr != NULL) {
         sscanf(movetime_ptr, "movetime %d", &Args.Vibe.movetime);
     }
+
+    char* wtime_ptr = strstr(command, "wtime");
+
+    if (wtime_ptr != NULL) {
+        sscanf(wtime_ptr, "wtime %d", &Args.Vibe.wtime);
+    }
+
+    char* btime_ptr = strstr(command, "btime");
+
+    if (btime_ptr != NULL) {
+        sscanf(btime_ptr, "btime %d", &Args.Vibe.btime);
+    }
     
+
+    char* winc_ptr = strstr(command, "winc");
+
+    if (winc_ptr != NULL) {
+        sscanf(winc_ptr, "winc %d", &Args.Vibe.winc);
+    }
+
+
+    char* binc_ptr = strstr(command, "binc");
+
+    if (binc_ptr != NULL) {
+        sscanf(binc_ptr, "binc %d", &Args.Vibe.binc);
+    }
+
+
 
     char* nodes_ptr = strstr(command, "nodes");
 

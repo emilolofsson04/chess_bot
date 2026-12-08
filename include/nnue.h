@@ -25,9 +25,9 @@ alignas(64) static const uint8_t nnue_raw_data[] = {
 };
 
 
-static inline void acc_add(int16_t *acc, Square r_sq, PieceType r_pt) {
+static inline void acc_add(int16_t *acc, Square r_sq, Piece rp) {
 
-    int start_idx = (r_pt * 64 + r_sq);
+    int start_idx = (rp * 64 + r_sq);
 
     for (int k = 0; k < HID_SIZE; k++) {
         acc[k] += Nnue.input_weights[start_idx][k];
@@ -35,9 +35,9 @@ static inline void acc_add(int16_t *acc, Square r_sq, PieceType r_pt) {
 }
 
 
-static inline void acc_sub(Score *acc, Square r_sq, PieceType r_pt) {
+static inline void acc_sub(Score *acc, Square r_sq, Piece rp) {
 
-    int start_idx = (r_pt * 64 + r_sq);
+    int start_idx = (rp * 64 + r_sq);
 
     for (int k = 0; k < HID_SIZE; k++) {
         acc[k] -= Nnue.input_weights[start_idx][k];
@@ -45,10 +45,10 @@ static inline void acc_sub(Score *acc, Square r_sq, PieceType r_pt) {
 }
 
 
-static inline void acc_add_sub(int16_t *acc, Square r_from_sq, Square r_to_sq, PieceType r_pt) {
+static inline void acc_add_sub(int16_t *acc, Square r_from_sq, Square r_to_sq, Piece rp) {
 
-    int start_to_idx = (r_pt * 64 + r_to_sq);
-    int start_from_idx = (r_pt * 64 + r_from_sq);
+    int start_to_idx = (rp * 64 + r_to_sq);
+    int start_from_idx = (rp * 64 + r_from_sq);
 
     for (int k = 0; k < HID_SIZE; k++) {
         acc[k] += (Score)(Nnue.input_weights[start_to_idx][k] - Nnue.input_weights[start_from_idx][k]);
@@ -57,28 +57,28 @@ static inline void acc_add_sub(int16_t *acc, Square r_from_sq, Square r_to_sq, P
 
 
 
-static inline void nnue_add(GameState *game, Square to, PieceType pt) { 
+static inline void nnue_add(GameState *game, Square to, Piece p) { 
 
     /* Adds a piece to both accumalators */
 
-    acc_add(game->acc[0], to, pt);
-    acc_add(game->acc[1], to ^ 56, pt ^ 1);
+    acc_add(game->acc[0], to, p);
+    acc_add(game->acc[1], to ^ 56, p ^ 1);
 }
 
-static inline void nnue_remove(GameState *game, Square from, PieceType pt) {
+static inline void nnue_remove(GameState *game, Square from, Piece p) {
 
     /* Removes a piece to both accumalators */
 
-    acc_sub(game->acc[0], from, pt);
-    acc_sub(game->acc[1], from ^ 56, pt ^ 1);
+    acc_sub(game->acc[0], from, p);
+    acc_sub(game->acc[1], from ^ 56, p ^ 1);
 }
 
-static inline void nnue_move(GameState *game, Square from, Square to, PieceType pt) {
+static inline void nnue_move(GameState *game, Square from, Square to, Piece p) {
 
     /* Moves a piece in both accumalators */
 
-    acc_add_sub(game->acc[0], from, to, pt);
-    acc_add_sub(game->acc[1], from ^ 56, to ^ 56, pt ^ 1);
+    acc_add_sub(game->acc[0], from, to, p);
+    acc_add_sub(game->acc[1], from ^ 56, to ^ 56, p ^ 1);
 }
 
 

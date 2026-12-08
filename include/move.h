@@ -67,7 +67,7 @@ static inline int is_promotion(Move move) {
 }
 
 static inline int get_promotion_type(Move move) {
-    return (move >> FLAG_SHIFT) & 3;
+    return ((move >> FLAG_SHIFT) & 3) + KNIGHT;
 
 }
 static inline Move encode_move(Square from, Square to, const Flag flag) {

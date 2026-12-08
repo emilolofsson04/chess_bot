@@ -409,7 +409,7 @@ void search_position(SearchArgs *args) {
     /* Decides search limits, and starts the search, prints best move upon completion */
 
     SearchState Search = {0};
-    time_man(&Search, &args->Vibe);
+    time_man(&args->Game, &Search, &args->Vibe);
 
     tt_generation = (tt_generation + 1 < 255) ? tt_generation + 1 : 0;
     Move best_move = iterative_search(&args->Game, &Search);

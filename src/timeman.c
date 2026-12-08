@@ -1,4 +1,5 @@
 #include "timeman.h"
+#include <stdio.h>
 
 inline int check_limits(SearchState *search) {
 
@@ -17,14 +18,23 @@ inline int check_limits(SearchState *search) {
     return search->stopped;
 }
 
-inline void time_man(SearchState *search, SearchVibes *vibe) {
+inline void time_man(GameState *game, SearchState *search, SearchVibes *vibe) {
 
     /* Decides search limits */
 
     search->start_time = get_time_ns();
-    
-    search->depth = (vibe->depth) ? vibe->depth : MAX_PLY;
-    search->hard_time = (vibe->movetime) ? (Time_ns)(vibe->movetime * 1000000) + search->start_time : 0;
-    search->node_limit = (vibe->nodes) ? vibe->nodes : 0;
 
+    search->depth = vibe->depth ? vibe->depth : MAX_PLY;
+
+    int time = (game->side_to_move == WHITE) ? vibe->wtime : vibe->btime;
+    int inc  = (game->side_to_move == WHITE) ? vibe->winc  : vibe->binc;
+
+    Time_ns allocated_time = (Time_ns)(time / 20 + inc / 2) * 1000000;
+
+    if (vibe->movetime)
+        allocated_time = (Time_ns)vibe->movetime * 1000000;
+
+    search->hard_time = (allocated_time) ? search->start_time + allocated_time : 0;
+
+    search->node_limit = vibe->nodes ? vibe->nodes : 0;
 }

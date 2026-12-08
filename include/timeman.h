@@ -2,6 +2,7 @@
 #define TIMEMAN_H
 
 #include <time.h>
+#include "board.h"
 #include "search.h"
 
 static inline Time_ns get_time_ns(void) {
@@ -11,6 +12,6 @@ static inline Time_ns get_time_ns(void) {
 }
 
 int check_limits(SearchState *search);
-void time_man(SearchState *search, SearchVibes *vibe);
+void time_man(GameState *game, SearchState *search, SearchVibes *vibe);
 
 #endif
