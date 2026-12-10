@@ -7,8 +7,6 @@
 #include "attacks.h"
 #include "perft.h"
 
-#include "params.h"
-#include "pst.h"
 #include "tt.h"
 #include "eval.h" 
 #include "nnue.h"
@@ -27,7 +25,6 @@ int main(void) {
 
     GameState Game = {0};
     set_up_startpos(&Game);
-    init_pst(&eval_params);
 
     while (fgets(line, 8194, stdin) != NULL) {
 

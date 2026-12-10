@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "tt.h"
-#include "params.h"
 
 tt_entry *TT = NULL;
 uint8_t tt_generation = 0;

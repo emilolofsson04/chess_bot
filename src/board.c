@@ -7,7 +7,6 @@
 #include "board.h"
 #include "bitboards.h"
 #include "zobrist.h"
-#include "pst.h"
 #include "nnue.h"
 
 
@@ -109,10 +108,6 @@ static inline void put_piece(GameState *game, Square sq, Piece piece) {
     game->key ^= zobrist_pieces[piece][sq];
     if (type_of(piece) == PAWN) game->pawn_key ^= zobrist_pieces[piece][sq];
 
-    game->eval.mg += psqt[piece][sq].mg;
-    game->eval.eg += psqt[piece][sq].eg;
-    game->phase   += phase_values[piece];
-
     nnue_add(game, sq, piece);
 }
 
@@ -130,10 +125,6 @@ static inline void remove_piece(GameState *game, Square sq) {
 
     game->key ^= zobrist_pieces[piece][sq];
     if (type_of(piece) == PAWN) game->pawn_key ^= zobrist_pieces[piece][sq];
-
-    game->eval.mg -= psqt[piece][sq].mg;
-    game->eval.eg -= psqt[piece][sq].eg;
-    game->phase   -= phase_values[piece]; 
 
     nnue_remove(game, sq, piece);
 }
@@ -156,10 +147,6 @@ static inline void move_piece(GameState *game, Square from, Square to, PieceType
     if (type_of(piece) == PAWN) {
         game->pawn_key ^= piece_hash;
     }
-    game->eval.mg += psqt[piece][to].mg;
-    game->eval.eg += psqt[piece][to].eg;
-    game->eval.mg -= psqt[piece][from].mg;
-    game->eval.eg -= psqt[piece][from].eg;
 
     nnue_move(game, from, to, piece);
 }
@@ -210,8 +197,6 @@ static inline void save_undo(GameState *game, UndoState *undo, Square to) {
     undo->halfmove         = game->halfmove;
     undo->castling_rights  = game->castling_rights;
     undo->captured_piece_type = game->piece_at[to];
-    undo->eval                = game->eval;
-    undo->phase               = game->phase;
 }
 
 inline void make_move(GameState *game, Move move, UndoState *undo) {
@@ -305,8 +290,6 @@ inline void unmake_move(GameState *game, Move move, UndoState *undo) {
     game->halfmove         = undo->halfmove;
     game->ep_square        = undo->ep_square;
     game->castling_rights  = undo->castling_rights;
-    game->eval             = undo->eval;
-    game->phase            = undo->phase;
 }
 
 void read_fen(const char *fen, GameState *game) {

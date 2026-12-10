@@ -2,7 +2,6 @@
 #define BOARD_H
 #include "move.h"
 #include "types.h"
-#include "params.h"
 
 typedef struct {
     ZobristKey key;
@@ -25,7 +24,6 @@ typedef struct {
     uint8_t  castling_rights; 
     uint8_t  halfmove;       
 
-    Score_Touple eval;
     uint8_t phase;
 
     Score acc[2][64];
@@ -38,7 +36,6 @@ typedef struct {
 
 typedef struct {
 
-    Score_Touple eval;
     uint8_t phase;
 
     uint8_t halfmove;

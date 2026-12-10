@@ -9,7 +9,6 @@
 #include "uci.h"
 #include "zobrist.h"
 #include "eval.h"
-#include "params.h"
 #include "tt.h"
 #include "movepicker.h"
 #include "timeman.h"

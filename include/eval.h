@@ -2,10 +2,13 @@
 #define EVAL_H
 #include "board.h"
 #include <stdint.h>
+#include "nnue.h"
 
 
-Score evaluate_position(const GameState *game);
-void initiate_evaluation(GameState *game);
+static inline Score evaluate_position(const GameState *game) {
+
+    return nnue_forward(game);
+}
 
 #endif
 
