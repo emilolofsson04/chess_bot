@@ -8,6 +8,7 @@
 #include "bitboards.h"
 #include "zobrist.h"
 #include "nnue.h"
+#include "eval.h"
 
 
 char piece_char(uint8_t value) {
@@ -83,6 +84,44 @@ void print_board(const GameState *game) {
     printf(" Zobrist key:     0x%016" PRIx64 "\n\n", game->key);
 }
 
+void marginal_piece_contribution(GameState *game) {
+
+    const char *border = "   +-------+-------+-------+-------+-------+-------+-------+-------+\n";
+    int8_t pov = (game->side_to_move == WHITE) ? 1 : -1;
+    Score base_eval = pov * evaluate_position(game);
+
+    printf("\n%s", border);
+
+    for (int r = 7; r >= 0; r--) {
+        printf("   |");
+        for (int f = 0; f < 8; f++) {
+            Piece p = game->piece_at[r * 8 + f];
+            if (p == NO_PIECE) printf("       |");
+            else               printf("   %c   |", piece_char((uint8_t)p));
+        }
+
+        printf("\n %d |", r + 1);
+        for (int f = 0; f < 8; f++) {
+
+            Square sq = r * 8 + f;
+            Piece p = game->piece_at[sq];
+
+            if (p == NO_PIECE) {
+                printf("       |");
+            } else if (type_of(p) == KING) {
+                printf("  ---  |");
+            } else {
+                nnue_remove(game, sq, p);
+                Score sub_eval = pov * evaluate_position(game);
+                nnue_add(game, sq, p);
+                printf("%+6.2f |", (base_eval - sub_eval) / 100.0);
+            }
+
+        }
+        printf("\n%s", border);
+    }
+    printf("       a       b       c       d       e       f       g       h\n\n");
+}
 
 static const uint8_t castle_mask[64] = {
     15 & (~WQ), 15, 15, 15, 15 & (~(WK | WQ)), 15, 15, 15 & (~WK),

@@ -13,6 +13,9 @@ void wait_for_search_to_finish(void);
 void stop_searching(void);
 
 void parse_go(char* command, GameState *game);
+void write_eval(GameState *game);
+
+
 #endif
 
 

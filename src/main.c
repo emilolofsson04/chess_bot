@@ -67,8 +67,7 @@ int main(void) {
            print_board(&Game);
         }
         else if (strcmp(line, "eval") == 0) {
-           Score s = evaluate_position(&Game);
-           printf("Nnue eval: %d\n", s);
+            write_eval(&Game);
         }
         else
             printf("Unknown command: '%s'. \n", line);

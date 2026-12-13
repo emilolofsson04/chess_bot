@@ -265,4 +265,11 @@ void parse_perft(char* command, GameState *game) {
 }
 
 
+void write_eval(GameState *game) {
+
+    marginal_piece_contribution(game);
+    Score s = (game->side_to_move == WHITE) ? evaluate_position(game) : -evaluate_position(game);
+
+    printf(" NNUE evaluation          %+.2f (white side)\n\n", s/100.0);
+}
 

@@ -49,6 +49,9 @@ char piece_char(uint8_t value);
 uint8_t piece_value(char c);
  
 void print_board(const GameState *game);
+void marginal_piece_contribution(GameState *game);
+
+
 void set_up_startpos(GameState* game);
 void read_fen(const char *fen, GameState *game);
 int write_fen(const GameState *game, char* fen);
