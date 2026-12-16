@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <math.h>
 #include "search.h"
 #include "movegen.h"
 #include "position.h"
@@ -15,6 +16,19 @@
 #include "history.h"
 
 
+int8_t lmr_table[MAX_PLY][256];
+
+void init_lmr_table() {
+
+    for (int ply = 0; ply < MAX_PLY; ply++) {
+        for (int move = 0; move < 256; move++) {
+
+            if (ply < 3 || move < 3) continue;
+
+            lmr_table[ply][move] = (int8_t)(0.5 + log(ply) * log(move) / 3);
+        }
+    }
+}
 
 int stop_search = 0;
 
@@ -180,6 +194,7 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     if (check_limits(search)) return DRAW_SCORE;
 
     const int is_pv = (beta - alpha) > 1;
+    int in_check = is_in_check(game, game->side_to_move);
 
     const Score initial_beta  = beta;
     const Score initial_alpha = alpha;
@@ -219,7 +234,23 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
 
         if (!do_full_search) {
 
-            branch_eval = -search_node(game, search, depth - 1, ply + 1, -(alpha+1), -alpha);
+            int8_t R = 0;
+
+            if (i > 3 && depth > 3) {
+                R = lmr_table[depth][i];
+                if (is_pv) R--;
+                if (is_capture(move) || is_promotion(move)) R--;
+                if (in_check) R--;
+                if (is_in_check(game, game->side_to_move)) R--;
+                R = (R < 0) ? 0 : R;
+            }
+
+            int reduced_depth = (R > 0 && depth - 1 - R < 1) ? 1 : depth - 1 - R;
+
+            branch_eval = -search_node(game, search, reduced_depth, ply + 1, -(alpha+1), -alpha);
+
+            if (branch_eval > alpha && R)
+                branch_eval = -search_node(game, search, depth - 1, ply + 1, -(alpha+1), -alpha);
 
             do_full_search = branch_eval > alpha && branch_eval < beta;
         }

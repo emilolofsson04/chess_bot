@@ -8,8 +8,7 @@
 #include "perft.h"
 
 #include "tt.h"
-#include "eval.h" 
-#include "nnue.h"
+#include "search.h"
 
 
 
@@ -22,6 +21,7 @@ int main(void) {
     init_zobrist();
     init_attacks();
     init_tt();
+    init_lmr_table();
 
     GameState Game = {0};
     set_up_startpos(&Game);

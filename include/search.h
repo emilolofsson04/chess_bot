@@ -65,6 +65,7 @@ void search_position(SearchArgs *args);
 
 Score search_node(GameState *game, SearchState *search, int depth, int ply, Score alpha, Score beta);
 
+void init_lmr_table();
 
 
 static inline int mate_score(Score eval) {
