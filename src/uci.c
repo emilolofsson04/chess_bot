@@ -42,7 +42,7 @@ void write_bestmove(Move best_move) {
     printf("bestmove %s\n", str);
 }
 
-void write_info(Score evaluation, int depth, uint64_t nodes, uint64_t time, int pv_length, Move pv_table[64]) {
+void write_info(Score evaluation, int depth, int seldepth, uint64_t nodes, uint64_t time, int pv_length, Move pv_table[64]) {
 
     /* Writes info from bot */
 
@@ -70,7 +70,7 @@ void write_info(Score evaluation, int depth, uint64_t nodes, uint64_t time, int 
     }
     else sprintf(score_str, "cp  ");
 
-    printf("info depth %2d score %s %4d nodes %9ld nps %8lld hashfull %4d time %5.lld pv %s\n", depth, score_str, evaluation, nodes, (1000000000ULL * nodes/(time)), get_hashfull(), time / 1000000ULL, ponder_str);
+    printf("info depth %2d seldepth %2d score %s %4d nodes %9ld nps %8lld hashfull %4d time %5.lld pv %s\n", depth, seldepth, score_str, evaluation, nodes, (1000000000ULL * nodes/(time)), get_hashfull(), time / 1000000ULL, ponder_str);
 }
 
 

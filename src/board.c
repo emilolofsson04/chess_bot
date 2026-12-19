@@ -11,7 +11,7 @@
 #include "eval.h"
 
 
-char piece_char(uint8_t value) {
+char piece_char(Piece value) {
     switch (value) {
         case  0: return 'P';
         case  1: return 'p';
@@ -30,7 +30,7 @@ char piece_char(uint8_t value) {
     }
 }
 
-uint8_t piece_value(char c) {
+Piece piece_value(char c) {
     switch (c) {
         case 'P': return  0;
         case 'p': return  1;
@@ -97,7 +97,7 @@ void marginal_piece_contribution(GameState *game) {
         for (int f = 0; f < 8; f++) {
             Piece p = game->piece_at[r * 8 + f];
             if (p == NO_PIECE) printf("       |");
-            else               printf("   %c   |", piece_char((uint8_t)p));
+            else               printf("   %c   |", piece_char(p));
         }
 
         printf("\n %d |", r + 1);
@@ -351,7 +351,7 @@ void read_fen(const char *fen, GameState *game) {
         } else if (c >= '1' && c <= '8') {
             file += (c - '0');
         } else {
-            uint8_t piece = piece_value(c);
+            Piece piece = piece_value(c);
             Square sq = rank * 8 + file;
 
             put_piece(game, sq, piece);
@@ -437,7 +437,7 @@ int write_fen(const GameState *game, char *fen) {
         int empty_files = 0;
         for (int f = 0; f < 8; f++) {
             int square = 8 * r + f;
-            uint8_t piece = game->piece_at[square];
+            Piece piece = game->piece_at[square];
 
             if (piece != NO_PIECE) {
                 if (empty_files > 0) {

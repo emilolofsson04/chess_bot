@@ -9,6 +9,7 @@
 
 #include "tt.h"
 #include "search.h"
+#include "params.h"
 
 
 
@@ -34,7 +35,8 @@ int main(void) {
 
         if (strcmp(line, "uci") == 0) {
             printf("id name bot\n");
-            printf("id author Emil\n");
+            printf("id author Emil\n\n");
+            print_spin_options();
             printf("uciok\n");
         }
         else if (strncmp(line, "go", 2) == 0) {
@@ -68,6 +70,9 @@ int main(void) {
         }
         else if (strcmp(line, "eval") == 0) {
             write_eval(&Game);
+        }
+        else if (strncmp(line, "setoption ", 10) == 0) {
+            set_option(line);
         }
         else
             printf("Unknown command: '%s'. \n", line);

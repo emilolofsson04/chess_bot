@@ -14,18 +14,22 @@
 #include "movepicker.h"
 #include "timeman.h"
 #include "history.h"
+#include "params.h"
 
 
-int8_t lmr_table[MAX_PLY][256];
+int lmr_table[MAX_PLY][256];
 
 void init_lmr_table() {
 
     for (int ply = 0; ply < MAX_PLY; ply++) {
         for (int move = 0; move < 256; move++) {
 
-            if (ply < 3 || move < 3) continue;
+            if (ply < 3 || move < 3) {
+                lmr_table[ply][move] = 0;
+                continue;
+            } 
 
-            lmr_table[ply][move] = (int8_t)(0.5 + log(ply) * log(move) / 3);
+            lmr_table[ply][move] = (int)(lmr_base + lmr_scaling * log(ply) * log(move));
         }
     }
 }
@@ -51,6 +55,10 @@ static Score quiescence_search(GameState *game, SearchState *search, int ply, Sc
 
     (search->nodes)++;
     if (check_limits(search)) return 0;
+
+    const int is_pv = (beta - alpha) > 1;
+    if (is_pv && ply > search->seldepth)
+        search->seldepth = ply;
 
     Score best = N_INFINITY;
     Score stand_pat = N_INFINITY;
@@ -162,8 +170,8 @@ static inline int null_prune(GameState *game, SearchState *search, int depth, in
         return 0;
     }
 
-    int R = 2 + depth / 4;
-    int reduced_depth = depth - R - 1;
+    int R = nmp_base + nmp_depth_scaling * depth;
+    int reduced_depth = depth - R / PARAMETER_SCALING - 1;
     if (reduced_depth <= 0) reduced_depth = 1;
 
     UndoState Undo = {0};
@@ -195,6 +203,8 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
 
     const int is_pv = (beta - alpha) > 1;
     int in_check = is_in_check(game, game->side_to_move);
+
+    //const Score static_eval = (!in_check) ? evaluate_position(game) : N_INFINITY;
 
     const Score initial_beta  = beta;
     const Score initial_alpha = alpha;
@@ -234,15 +244,15 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
 
         if (!do_full_search) {
 
-            int8_t R = 0;
+            int R = 0;
 
             if (i > 3 && depth > 3) {
                 R = lmr_table[depth][i];
-                if (is_pv) R--;
-                if (is_capture(move) || is_promotion(move)) R--;
-                if (in_check) R--;
-                if (is_in_check(game, game->side_to_move)) R--;
-                R = (R < 0) ? 0 : R;
+                if (is_capture(move) || is_promotion(move)) R -= lmr_tactical_reduction;
+                if (is_in_check(game, game->side_to_move))  R -= lmr_gives_check_reduction;
+                if (is_pv)                                  R -= lmr_pv_reduction;
+                if (in_check)                               R -= lmr_in_check_reduction;
+                R = (R < 0) ? 0 : R / PARAMETER_SCALING;
             }
 
             int reduced_depth = (R > 0 && depth - 1 - R < 1) ? 1 : depth - 1 - R;
@@ -305,7 +315,7 @@ static Score root_search(GameState *game, SearchState *search, RootMoveList *lis
         make_move(game, move, &Undo);
 
         Score move_eval;
-        int do_full_search = i == 0;
+        int do_full_search = i < multi_pv;
 
         if (!do_full_search) {
 
@@ -328,8 +338,11 @@ static Score root_search(GameState *game, SearchState *search, RootMoveList *lis
             best = move_eval;
             update_pv_table(search, move, root_ply);
         }
-        if (best > alpha) alpha = best;
+        update_root_pv(search, &list->moves[i], move, root_ply);
+
+        alpha = nth_best_eval(list, i + 1); // Must use the original list sorted in the same way they are searched
     }
+
     return best;
 }
 
@@ -340,14 +353,14 @@ static void aspiration_search(GameState *game, SearchState *search, RootMoveList
 
     /* Uses aspiration search on depths exceeding some minimum depth (while not in checkmate position) */
 
-    static const Score delta[3] = { 10, 35, 70 };
+    int delta[3] = { asp_base_delta, asp_base_delta + asp_d2_step, asp_base_delta + asp_d2_step + asp_d3_step };
 
     Score alpha  = N_INFINITY;
     Score beta   = P_INFINITY;
 
     Score best_last = list->moves[0].eval;
 
-    if (depth < 3 || mate_score(best_last)) { // Full window search
+    if (multi_pv > 1 || depth < 3 || mate_score(best_last)) { // Full window search
         root_search(game, search, list, alpha, beta, depth);
         return;
     }
@@ -357,8 +370,8 @@ static void aspiration_search(GameState *game, SearchState *search, RootMoveList
 
     while (1) { // Aspiration search
 
-        alpha = (fail_lows <= 2  && !mate_score(best_last)) ? best_last - delta[fail_lows]  : N_INFINITY;
-        beta  = (fail_highs <= 2 && !mate_score(best_last)) ? best_last + delta[fail_highs] : P_INFINITY;
+        alpha = (fail_lows <= 2  && !mate_score(best_last)) ? (Score)(best_last - delta[fail_lows])  : N_INFINITY;
+        beta  = (fail_highs <= 2 && !mate_score(best_last)) ? (Score)(best_last + delta[fail_highs]) : P_INFINITY;
 
         assert(alpha < beta);
         assert(fail_lows < 4);
@@ -408,10 +421,7 @@ static Move iterative_search(GameState *game, SearchState *search) {
 
     /* Uses iterative deepening, sorting moves upon depth completion, and writing info */
 
-    int root_ply = 0;
-
     Move best_move = NO_MOVE;
-    Score best_eval = N_INFINITY;
 
     RootMoveList root_list = {0};
     generate_root_moves(game, &root_list);
@@ -425,10 +435,12 @@ static Move iterative_search(GameState *game, SearchState *search) {
         sort_root_moves(&root_list);
 
         best_move = root_list.moves[0].move;
-        best_eval = root_list.moves[0].eval;
 
         uint64_t time_spent = get_time_ns() - search->start_time;
-        write_info(best_eval, depth, search->nodes, time_spent, search->pv_length[root_ply], search->pv_table[root_ply]);
+
+        for (int k = 0; k < multi_pv; k++) {
+            write_info(root_list.moves[k].eval, depth, search->seldepth, search->nodes, time_spent, root_list.moves[k].pv_length, root_list.moves[k].pv_line);
+        }
     }
 
     return best_move;

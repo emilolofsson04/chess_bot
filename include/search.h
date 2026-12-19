@@ -43,6 +43,7 @@ typedef struct {
     Time_ns hard_time;
     Time_ns soft_time;
     int depth;
+    int seldepth;
 
     int stopped;
 
@@ -52,6 +53,10 @@ typedef struct {
 
     Move move;
     Score eval;
+
+
+    Move pv_line[MAX_PLY];
+    int pv_length;
 
 } RootMove;
 

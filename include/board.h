@@ -45,8 +45,8 @@ typedef struct {
 } UndoState;
 
 
-char piece_char(uint8_t value);
-uint8_t piece_value(char c);
+char piece_char(Piece value);
+Piece piece_value(char c);
  
 void print_board(const GameState *game);
 void marginal_piece_contribution(GameState *game);
