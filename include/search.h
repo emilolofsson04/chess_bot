@@ -8,7 +8,7 @@
 #include "eval.h"
 
 
-
+#define NO_EVAL -31000
 
 typedef struct {
 
@@ -36,6 +36,8 @@ typedef struct {
 
     uint16_t history_table[64][64];
     Move killer_moves[MAX_PLY][2];
+
+    Score eval_stack[MAX_PLY];
 
     Time_ns start_time;
     uint64_t nodes;

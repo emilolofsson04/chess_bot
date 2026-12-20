@@ -170,8 +170,8 @@ static inline int null_prune(GameState *game, SearchState *search, int depth, in
         return 0;
     }
 
-    int R = nmp_base + nmp_depth_scaling * depth;
-    int reduced_depth = depth - R / PARAMETER_SCALING - 1;
+    int R = (nmp_base + nmp_depth_scaling * depth) / PARAMETER_SCALING;
+    int reduced_depth = depth - R - 1;
     if (reduced_depth <= 0) reduced_depth = 1;
 
     UndoState Undo = {0};
@@ -204,7 +204,21 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     const int is_pv = (beta - alpha) > 1;
     int in_check = is_in_check(game, game->side_to_move);
 
-    //const Score static_eval = (!in_check) ? evaluate_position(game) : N_INFINITY;
+    const Score static_eval = evaluate_position(game);
+
+    int improving = 0;
+    if (!in_check) {
+        search->eval_stack[ply] = static_eval;
+        if (ply >= 2 && search->eval_stack[ply - 2] != NO_EVAL)
+            improving = static_eval > search->eval_stack[ply - 2];
+    } else 
+        search->eval_stack[ply] = NO_EVAL;
+
+    if (!is_pv && !in_check && depth < 6 &&
+        !mate_score(beta) &&
+        static_eval >= beta + rfp_margin * depth - rfp_improving_margin * improving * depth) {
+        return (Score)((beta + static_eval) / 2);
+    }
 
     const Score initial_beta  = beta;
     const Score initial_alpha = alpha;
@@ -252,8 +266,10 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
                 if (is_in_check(game, game->side_to_move))  R -= lmr_gives_check_reduction;
                 if (is_pv)                                  R -= lmr_pv_reduction;
                 if (in_check)                               R -= lmr_in_check_reduction;
+                if (!improving)                             R += lmr_not_improving_bonus;
                 R = (R < 0) ? 0 : R / PARAMETER_SCALING;
             }
+
 
             int reduced_depth = (R > 0 && depth - 1 - R < 1) ? 1 : depth - 1 - R;
 
@@ -302,6 +318,9 @@ static Score root_search(GameState *game, SearchState *search, RootMoveList *lis
     /* Searches ply 0 using the root moves */
 
     int root_ply = 0;
+
+    int in_check = is_in_check(game, game->side_to_move);
+    search->eval_stack[root_ply] = (!in_check) ? evaluate_position(game) : NO_EVAL;
 
     Score best = N_INFINITY;
 

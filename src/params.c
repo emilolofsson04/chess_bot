@@ -12,12 +12,17 @@ int lmr_tactical_reduction    = LMR_TACTICAL_REDUCTION_DEFAULT;
 int lmr_in_check_reduction    = LMR_IN_CHECK_REDUCTION_DEFAULT;
 int lmr_gives_check_reduction = LMR_GIVES_CHECK_REDUCTION_DEFAULT;
 
+int lmr_not_improving_bonus   = LMR_NOT_IMPROVING_BONUS_DEFAULT;
+
 int nmp_base                  = NMP_BASE_DEFAULT;
 int nmp_depth_scaling         = NMP_DEPTH_SCALING_DEFAULT;
 
 int asp_base_delta            = ASP_BASE_DELTA_DEFAULT;
 int asp_d2_step               = ASP_D2_STEP_DEFAULT;
 int asp_d3_step               = ASP_D3_STEP_DEFAULT;
+
+int rfp_margin                = RFP_MARGIN;
+int rfp_improving_margin      = RFP_IMPROVING_MARGIN;
 
 typedef struct {
     const char *name;
@@ -36,6 +41,7 @@ static const SpinOption spin_options[] = {
     { "LMRTacticalReduction",   &lmr_tactical_reduction,    LMR_TACTICAL_REDUCTION_DEFAULT,    0, 4096 },
     { "LMRInCheckReduction",    &lmr_in_check_reduction,    LMR_IN_CHECK_REDUCTION_DEFAULT,    0, 4096 },
     { "LMRGivesCheckReduction", &lmr_gives_check_reduction, LMR_GIVES_CHECK_REDUCTION_DEFAULT, 0, 4096 },
+    { "LMRNotImprovingBonus",   &lmr_not_improving_bonus,   LMR_NOT_IMPROVING_BONUS_DEFAULT,   0, 4096 },
     { "NMPBase",                &nmp_base,                  NMP_BASE_DEFAULT,                  0, 4096 },
     { "NMPDepthScaling",        &nmp_depth_scaling,         NMP_DEPTH_SCALING_DEFAULT,         0, 1024 },
     { "ASPBaseDelta",           &asp_base_delta,            ASP_BASE_DELTA_DEFAULT,            1, 1024 },
