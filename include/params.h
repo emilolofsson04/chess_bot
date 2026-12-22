@@ -21,8 +21,8 @@
 #define ASP_D2_STEP_DEFAULT               25
 #define ASP_D3_STEP_DEFAULT               35
 
-#define RFP_MARGIN                        100
-#define RFP_IMPROVING_MARGIN              35
+#define RFP_MARGIN_DEFAULT                100
+#define RFP_IMPROVING_MARGIN_DEFAULT      35
 
 
 

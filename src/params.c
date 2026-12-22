@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "params.h"
+#include "search.h"
 
 int multi_pv                  = MULTIPV_DEFAULT;
 
@@ -21,8 +22,8 @@ int asp_base_delta            = ASP_BASE_DELTA_DEFAULT;
 int asp_d2_step               = ASP_D2_STEP_DEFAULT;
 int asp_d3_step               = ASP_D3_STEP_DEFAULT;
 
-int rfp_margin                = RFP_MARGIN;
-int rfp_improving_margin      = RFP_IMPROVING_MARGIN;
+int rfp_margin                = RFP_MARGIN_DEFAULT;
+int rfp_improving_margin      = RFP_IMPROVING_MARGIN_DEFAULT;
 
 typedef struct {
     const char *name;
@@ -47,6 +48,8 @@ static const SpinOption spin_options[] = {
     { "ASPBaseDelta",           &asp_base_delta,            ASP_BASE_DELTA_DEFAULT,            1, 1024 },
     { "ASPD2Step",              &asp_d2_step,               ASP_D2_STEP_DEFAULT,               1, 2048 },
     { "ASPD3Step",              &asp_d3_step,               ASP_D3_STEP_DEFAULT,               1, 4096 },
+    { "RFPMargin",              &rfp_margin,                RFP_MARGIN_DEFAULT,                0, 1000 },
+    { "RFPImprovingMargin",     &rfp_improving_margin,      RFP_IMPROVING_MARGIN_DEFAULT,      0, 1024 },
 };
 
 
@@ -89,6 +92,9 @@ void set_option(char* command) {
                 return;
 
             *option->ptr = value;
+
+            if (strncmp(name, "LMR", 3) == 0)
+                init_lmr_table();
 
             return;
         }

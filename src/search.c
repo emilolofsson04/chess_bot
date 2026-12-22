@@ -216,7 +216,7 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
 
     if (!is_pv && !in_check && depth < 6 &&
         !mate_score(beta) &&
-        static_eval >= beta + rfp_margin * depth - rfp_improving_margin * improving * depth) {
+        static_eval >= beta + (rfp_margin - rfp_improving_margin * improving) * depth) {
         return (Score)((beta + static_eval) / 2);
     }
 
