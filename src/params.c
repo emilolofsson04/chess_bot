@@ -35,7 +35,7 @@ typedef struct {
 
 
 static const SpinOption spin_options[] = {
-    { "MultiPv",                &multi_pv,                  MULTIPV_DEFAULT,                   1, 30   },
+    { "MultiPV",                &multi_pv,                  MULTIPV_DEFAULT,                   1, 30   },
     { "LMRBase",                &lmr_base,                  LMR_BASE_DEFAULT,                  0, 4096 },
     { "LMRScaling",             &lmr_scaling,               LMR_SCALING_DEFAULT,               0, 1024 },
     { "LMRPVReduction",         &lmr_pv_reduction,          LMR_PV_REDUCTION_DEFAULT,          0, 4096 },
@@ -48,8 +48,8 @@ static const SpinOption spin_options[] = {
     { "ASPBaseDelta",           &asp_base_delta,            ASP_BASE_DELTA_DEFAULT,            1, 1024 },
     { "ASPD2Step",              &asp_d2_step,               ASP_D2_STEP_DEFAULT,               1, 2048 },
     { "ASPD3Step",              &asp_d3_step,               ASP_D3_STEP_DEFAULT,               1, 4096 },
-    { "RFPMargin",              &rfp_margin,                RFP_MARGIN_DEFAULT,                0, 1000 },
-    { "RFPImprovingMargin",     &rfp_improving_margin,      RFP_IMPROVING_MARGIN_DEFAULT,      0, 1024 },
+    { "RFPMargin",              &rfp_margin,                RFP_MARGIN_DEFAULT,                1, 200  },
+    { "RFPImprovingMargin",     &rfp_improving_margin,      RFP_IMPROVING_MARGIN_DEFAULT,      1, 200  },
 };
 
 
