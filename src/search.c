@@ -227,12 +227,14 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     }
 
 
-    // Razoring - early cutoff in expected fail low nodes unless qsearch proves otherwise
-    if (!is_pv && !in_check && depth == 1 && !mate_score(alpha) &&
-        static_eval + 75  <= alpha) {
-        Score qscore = quiescence_search(game, search, ply, alpha, beta);
-        if (qscore <= alpha)
-            return qscore;
+    // Razoring - early cutoff in expected fail low frontier nodes or if eval is extremely bad, unless qsearch proves otherwise
+    if (!is_pv && !in_check && !mate_score(alpha)) {
+
+        if ((depth == 1 && static_eval + 150 <= alpha) || (static_eval < alpha - 512 - 300 * depth * depth)) {
+            Score qscore = quiescence_search(game, search, ply, alpha, beta);
+            if (qscore <= alpha)
+                return (qscore > static_eval) ? qscore : static_eval;
+        }
     }
 
     Score hash_score;
