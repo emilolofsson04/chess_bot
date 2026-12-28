@@ -1,6 +1,7 @@
 #include "position.h"
 #include "attacks.h"
 
+
 static inline Piece get_smallest_attacker(const GameState *game, Square sq, Bitboard *occ, Bitboard *attack_set, Colour allied) {
     
     for (PieceType p = allied; p < WHITE_KING; p += 2) {
@@ -55,14 +56,14 @@ static inline Bitboard get_attackers_to_square(const GameState *game, Square sq,
                | (pawn_attacks[BLACK][sq] & game->pieces[make_piece(PAWN, WHITE)])
                | (king_attacks[sq] & (game->pieces[make_piece(KING, WHITE)] | game->pieces[make_piece(KING, BLACK)]));
 
-    return attackers;
+    return occ & attackers;
 }
 
 inline Score static_exchange_evaluation(const GameState *game, Move move) {
 
-    /* Does not currently support en passant!!!! */
+    /* Does not currently support en passant!!!! */ 
 
-    const uint16_t piece_values[13] = { 100, 100, 280, 280, 320, 320, 500, 500, 950, 950, 2000, 2000, 100 /* En passant */};
+    const uint16_t piece_values[13] = { 100, 100, 320, 320, 330, 330, 500, 500, 950, 950, 2000, 2000, 100};
 
     Square to_sq = move_to(move);
     Square from_sq = move_from(move);
@@ -94,16 +95,14 @@ inline Score static_exchange_evaluation(const GameState *game, Move move) {
         stm ^= 1;
     }
 
+
     while (d > 0) {
-        if (gain[d] > 0)
-            gain[d - 1] = -gain[d];
+        gain[d - 1] = (Score)(-((gain[d] > -gain[d - 1]) ? gain[d] : -gain[d - 1]));
         d--;
-        
     }
 
    return gain[0];
 }
-
 
 inline int is_square_attacked_occ(const GameState *game, Square sq, Bitboard occ, Colour defender) {
 

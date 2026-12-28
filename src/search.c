@@ -201,6 +201,9 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     (search->nodes)++;
     if (check_limits(search)) return DRAW_SCORE;
 
+    const Score initial_beta  = beta;
+    const Score initial_alpha = alpha;
+
     const int is_pv = (beta - alpha) > 1;
     int in_check = is_in_check(game, game->side_to_move);
 
@@ -209,26 +212,37 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     int improving = 0;
     if (!in_check) {
         search->eval_stack[ply] = static_eval;
-        if (ply >= 2 && search->eval_stack[ply - 2] != NO_EVAL)
+        if (ply >= 2 && search->eval_stack[ply - 2] != NO_EVAL) 
             improving = static_eval > search->eval_stack[ply - 2];
+        else if (ply >= 4 && search->eval_stack[ply - 4] != NO_EVAL)
+            improving = static_eval > search->eval_stack[ply - 4];
     } else 
         search->eval_stack[ply] = NO_EVAL;
 
+    // RFP - early pruning on expected fail high nodes
     if (!is_pv && !in_check && depth < 6 &&
-        !mate_score(beta) &&
+        !mate_score(beta) && 
         static_eval >= beta + (rfp_margin * (1 - improving) + rfp_improving_margin * improving) * depth) {
         return (Score)((beta + static_eval) / 2);
     }
 
-    const Score initial_beta  = beta;
-    const Score initial_alpha = alpha;
+
+    // Razoring - early cutoff in expected fail low nodes unless qsearch proves otherwise
+    if (!is_pv && !in_check && depth == 1 && !mate_score(alpha) &&
+        static_eval + 75  <= alpha) {
+        Score qscore = quiescence_search(game, search, ply, alpha, beta);
+        if (qscore <= alpha)
+            return qscore;
+    }
 
     Score hash_score;
     Move hash_move = NO_MOVE;
-    if (!is_pv && probe_tt(game, depth, ply, alpha, beta, &hash_move, &hash_score)) 
+    if (!is_pv && probe_tt(game, depth, ply, alpha, beta, &hash_move, &hash_score))
         return hash_score;
 
-    if (null_prune(game, search, depth, ply, beta, is_pv)) 
+
+    // NMP - early pruning based on a reduced null move search
+    if (static_eval >= 0 && null_prune(game, search, depth, ply, beta, is_pv)) 
         return beta;
 
         
@@ -253,13 +267,14 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
 
         make_move(game, move, &Undo);
 
+        // PV search - null window searches on non pv nodes 
         Score branch_eval;
         int do_full_search = (i == 0 && is_pv);
 
         if (!do_full_search) {
 
+            // LMR - reduced depth searches on late moves expected to not impact the final result
             int R = 0;
-
             if (i > 3 && depth > 3) {
                 R = lmr_table[depth][i];
                 if (is_capture(move) || is_promotion(move)) R -= lmr_tactical_reduction;
@@ -269,7 +284,6 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
                 if (!improving)                             R += lmr_not_improving_bonus;
                 R = (R < 0) ? 0 : R / PARAMETER_SCALING;
             }
-
 
             int reduced_depth = (R > 0 && depth - 1 - R < 1) ? 1 : depth - 1 - R;
 

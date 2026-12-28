@@ -1,5 +1,6 @@
 #include "board.h"
 #include "movepicker.h"
+#include "position.h"
 
 static inline int mvv_lva(GameState *game, Move m) {
 
@@ -11,7 +12,6 @@ static inline int mvv_lva(GameState *game, Move m) {
     return 16 * piece_ranking[captured_piece] - piece_ranking[moving_piece];
 
 }
-
 inline void score_moves(GameState *game, SearchState *search, MoveList *list, int scores[256], int ply, Move hash_move) {
 
     for (int i = 0; i < list->count; i++) {

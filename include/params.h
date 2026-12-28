@@ -6,7 +6,7 @@
 #define PARAMETER_SCALING                 1024
 
 #define LMR_BASE_DEFAULT                  512
-#define LMR_SCALING_DEFAULT               341
+#define LMR_SCALING_DEFAULT               512
 #define LMR_PV_REDUCTION_DEFAULT          2048
 #define LMR_TACTICAL_REDUCTION_DEFAULT    2048
 #define LMR_IN_CHECK_REDUCTION_DEFAULT    1024
@@ -15,7 +15,7 @@
 #define LMR_NOT_IMPROVING_BONUS_DEFAULT   512
 
 #define NMP_BASE_DEFAULT                  2048
-#define NMP_DEPTH_SCALING_DEFAULT         256
+#define NMP_DEPTH_SCALING_DEFAULT         341
 
 #define ASP_BASE_DELTA_DEFAULT            10
 #define ASP_D2_STEP_DEFAULT               25
