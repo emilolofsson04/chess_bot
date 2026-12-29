@@ -35,13 +35,16 @@ int get_hashfull(void) {
     int limit = (TT_SIZE > 1000) ? 1000 : (int)TT_SIZE;
 
     for (int k = 0; k < limit; k++) {
-        tt_entry* entry = &TT[k].entries[1];
+        tt_entry* entry_0 = &TT[k].entries[0];
+        tt_entry* entry_1 = &TT[k].entries[1];
 
-        uint8_t generation = tt_get_age(entry->info);
+        uint8_t generation_0 = tt_get_age(entry_0->info);
+        uint8_t generation_1 = tt_get_age(entry_1->info);
 
-        if (tt_generation == generation) hashfull++;
+        if (tt_generation == generation_0) hashfull++;
+        if (tt_generation == generation_1) hashfull++;
     }
-    return hashfull * 1000 / limit;
+    return hashfull * 1000 / limit / 2;
 }
 
 
@@ -100,9 +103,12 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
 
     tt_entry *entry = &bucket->entries[0];
     uint8_t tt_age = tt_generation - tt_get_age(entry->info);
-    if (!(tt_age || depth >= tt_get_depth(entry->info))) { // Replacement strategy for bucket 1
-        entry = &bucket->entries[1];
+    //if (tt_age || depth >= tt_get_depth(entry->info)) {
+    if (depth >= tt_get_depth(entry->info) - tt_age * 4) {
+        bucket->entries[1] = *entry;
     }
+    else 
+        entry = &bucket->entries[1];
 
 
     Score entry_eval = best;

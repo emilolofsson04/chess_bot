@@ -247,7 +247,7 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     if (static_eval >= 0 && null_prune(game, search, depth, ply, beta, is_pv)) 
         return beta;
 
-        
+
     MoveList list;
     generate_moves(game, &list);
     if (no_moves(&list)) 
