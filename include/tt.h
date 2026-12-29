@@ -27,8 +27,12 @@ typedef struct {
     uint64_t info; 
 } tt_entry;
 
+typedef struct {
+    tt_entry entries[2];
+} tt_bucket;
+
 extern uint64_t TT_SIZE;
-extern tt_entry* TT;
+extern tt_bucket* TT;
 extern uint8_t tt_generation;
 
 static inline uint16_t tt_get_move(uint64_t info) {

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "tt.h"
 
-tt_entry *TT = NULL;
+tt_bucket *TT = NULL;
 uint8_t tt_generation = 0;
 uint64_t TT_SIZE = (1ULL << 20);
 
@@ -35,7 +35,7 @@ int get_hashfull(void) {
     int limit = (TT_SIZE > 1000) ? 1000 : (int)TT_SIZE;
 
     for (int k = 0; k < limit; k++) {
-        tt_entry* entry = &TT[k];
+        tt_entry* entry = &TT[k].entries[1];
 
         uint8_t generation = tt_get_age(entry->info);
 
@@ -51,7 +51,13 @@ inline int probe_tt(GameState *game, int depth, int ply, Score alpha, Score beta
     /* Looks for searched position in tt, returns 1 if the stored score can be used for a cutoff */
 
     uint64_t tt_index = game->key & (TT_SIZE - 1);
-    tt_entry *entry = &TT[tt_index];
+    tt_bucket *bucket = &TT[tt_index];
+
+
+    tt_entry *entry = &bucket->entries[0];
+    if (game->key != (entry->key ^ entry->info)) {
+        entry = &bucket->entries[1];
+    }
 
     if (game->key != (entry->key ^ entry->info)) return 0;
 
@@ -90,31 +96,34 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
     /* Stores the searched position in the tt */
 
     uint64_t tt_index = game->key & (TT_SIZE - 1);
-    tt_entry *entry = &TT[tt_index];
+    tt_bucket *bucket = &TT[tt_index];
 
+    tt_entry *entry = &bucket->entries[0];
     uint8_t tt_age = tt_generation - tt_get_age(entry->info);
-    if (tt_age || depth >= tt_get_depth(entry->info)) { // For future: Works as a replacement strategy, but could need more work
-
-
-        Score entry_eval = best;
-
-        if (entry_eval >= MATE_IN_100)
-            entry_eval += (Score)ply;
-
-        if (entry_eval <= -MATE_IN_100)
-            entry_eval -= (Score)ply;
-
-        uint64_t info;
-        if (best <= initial_alpha) {
-            info = pack_tt_info(best_move, entry_eval, UPPERBOUND, depth, tt_generation);
-        }
-        else if (best >= initial_beta) {
-            info = pack_tt_info(best_move, entry_eval, LOWERBOUND, depth, tt_generation);
-        }
-        else {
-            info = pack_tt_info(best_move, entry_eval, EXACT, depth, tt_generation);
-        }
-        entry->info = info;
-        entry->key = game->key ^ info;
+    if (!(tt_age || depth >= tt_get_depth(entry->info))) { // Replacement strategy for bucket 1
+        entry = &bucket->entries[1];
     }
+
+
+    Score entry_eval = best;
+
+    if (entry_eval >= MATE_IN_100)
+        entry_eval += (Score)ply;
+
+    if (entry_eval <= -MATE_IN_100)
+        entry_eval -= (Score)ply;
+
+    uint64_t info;
+    if (best <= initial_alpha) {
+        info = pack_tt_info(best_move, entry_eval, UPPERBOUND, depth, tt_generation);
+    }
+    else if (best >= initial_beta) {
+        info = pack_tt_info(best_move, entry_eval, LOWERBOUND, depth, tt_generation);
+    }
+    else {
+        info = pack_tt_info(best_move, entry_eval, EXACT, depth, tt_generation);
+    }
+    entry->info = info;
+    entry->key = game->key ^ info;
+
 }
