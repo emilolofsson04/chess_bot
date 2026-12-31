@@ -242,7 +242,6 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     if (!is_pv && probe_tt(game, depth, ply, alpha, beta, &hash_move, &hash_score))
         return hash_score;
 
-
     // NMP - early pruning based on a reduced null move search
     if (static_eval >= 0 && null_prune(game, search, depth, ply, beta, is_pv)) 
         return beta;
@@ -488,7 +487,7 @@ void search_position(SearchArgs *args) {
     SearchState Search = {0};
     time_man(&args->Game, &Search, &args->Vibe);
 
-    tt_generation = (tt_generation + 1 < 255) ? tt_generation + 1 : 0;
+    tt_generation = (tt_generation + 1 <= 255) ? tt_generation + 1 : 0;
     Move best_move = iterative_search(&args->Game, &Search);
 
     write_bestmove(best_move);

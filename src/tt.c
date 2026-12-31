@@ -4,8 +4,8 @@
 #include "tt.h"
 
 tt_bucket *TT = NULL;
-uint8_t tt_generation = 0;
-uint64_t TT_SIZE = (1ULL << 20);
+uint8_t tt_generation = 1;
+uint64_t TT_SIZE = (1ULL << 19);
 
 void init_tt(void) {
     TT = calloc(TT_SIZE, sizeof(*TT));
@@ -18,6 +18,7 @@ void init_tt(void) {
 
 void reset_tt(void) {
     memset(TT, 0, TT_SIZE * sizeof(*TT));
+    tt_generation = 1;
 }
 
 void free_tt(void) {
@@ -34,17 +35,20 @@ int get_hashfull(void) {
     int hashfull = 0;
     int limit = (TT_SIZE > 1000) ? 1000 : (int)TT_SIZE;
 
+    int num_buckets = 2;
+
     for (int k = 0; k < limit; k++) {
-        tt_entry* entry_0 = &TT[k].entries[0];
-        tt_entry* entry_1 = &TT[k].entries[1];
+        for (int i = 0; i < num_buckets; i++) {
 
-        uint8_t generation_0 = tt_get_age(entry_0->info);
-        uint8_t generation_1 = tt_get_age(entry_1->info);
+            tt_entry* entry = &TT[k].entries[i];
 
-        if (tt_generation == generation_0) hashfull++;
-        if (tt_generation == generation_1) hashfull++;
+            uint8_t gen = tt_get_age(entry->info);
+
+            if (tt_generation == gen) hashfull++;
+        }
     }
-    return hashfull * 1000 / limit / 2;
+
+    return hashfull * 1000 / (limit * num_buckets);
 }
 
 
@@ -58,7 +62,7 @@ inline int probe_tt(GameState *game, int depth, int ply, Score alpha, Score beta
 
 
     tt_entry *entry = &bucket->entries[0];
-    if (game->key != (entry->key ^ entry->info)) {
+    if (game->key != (entry->key ^ entry->info)) { // If bucket 0 doesnt match, switch to 1
         entry = &bucket->entries[1];
     }
 
@@ -102,14 +106,27 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
     tt_bucket *bucket = &TT[tt_index];
 
     tt_entry *entry = &bucket->entries[0];
-    uint8_t tt_age = tt_generation - tt_get_age(entry->info);
-    //if (tt_age || depth >= tt_get_depth(entry->info)) {
-    if (depth >= tt_get_depth(entry->info) - tt_age * 4) {
-        bucket->entries[1] = *entry;
-    }
-    else 
-        entry = &bucket->entries[1];
 
+    int match = game->key == (entry->key ^ entry->info);
+    uint8_t tt_age = tt_generation - tt_get_age(entry->info);
+    int entry_depth = tt_get_depth(entry->info);
+
+    uint8_t flag;
+    if (best <= initial_alpha) flag = UPPERBOUND;
+    else if (best >= initial_beta) flag = LOWERBOUND;
+    else flag = EXACT;
+
+    if (match) {
+        if (depth < entry_depth && flag != EXACT) {
+            return;
+        }   
+    } else {
+        if (depth >= entry_depth - tt_age * 4) {
+            bucket->entries[1] = *entry;
+        } else {
+            entry = &bucket->entries[1];
+        }
+    }
 
     Score entry_eval = best;
 
@@ -119,16 +136,7 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
     if (entry_eval <= -MATE_IN_100)
         entry_eval -= (Score)ply;
 
-    uint64_t info;
-    if (best <= initial_alpha) {
-        info = pack_tt_info(best_move, entry_eval, UPPERBOUND, depth, tt_generation);
-    }
-    else if (best >= initial_beta) {
-        info = pack_tt_info(best_move, entry_eval, LOWERBOUND, depth, tt_generation);
-    }
-    else {
-        info = pack_tt_info(best_move, entry_eval, EXACT, depth, tt_generation);
-    }
+    uint64_t info = pack_tt_info(best_move, entry_eval, flag, depth, tt_generation);
     entry->info = info;
     entry->key = game->key ^ info;
 
