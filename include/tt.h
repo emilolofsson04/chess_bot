@@ -15,7 +15,7 @@ enum { MOVE_SHIFT = 0,
 #define EVAL_MASK  (65535ULL << EVAL_SHIFT)   
 #define FLAG_MASK  (3ULL    << EVAL_FLAG_SHIFT)   
 #define DEPTH_MASK (255ULL   << DEPTH_SHIFT)  
-#define AGE_MASK   (255ULL   << AGE_SHIFT)    
+#define AGE_MASK   (15ULL   << AGE_SHIFT)    
 
 #define EXACT      0
 #define LOWERBOUND 1

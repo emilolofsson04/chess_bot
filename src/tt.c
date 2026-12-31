@@ -4,7 +4,7 @@
 #include "tt.h"
 
 tt_bucket *TT = NULL;
-uint8_t tt_generation = 1;
+uint8_t tt_generation = 0;
 uint64_t TT_SIZE = (1ULL << 19);
 
 void init_tt(void) {
@@ -18,7 +18,7 @@ void init_tt(void) {
 
 void reset_tt(void) {
     memset(TT, 0, TT_SIZE * sizeof(*TT));
-    tt_generation = 1;
+    tt_generation = 0;
 }
 
 void free_tt(void) {
@@ -108,7 +108,7 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
     tt_entry *entry = &bucket->entries[0];
 
     int match = game->key == (entry->key ^ entry->info);
-    uint8_t tt_age = tt_generation - tt_get_age(entry->info);
+    uint8_t tt_age = (tt_generation - tt_get_age(entry->info)) & 15;
     int entry_depth = tt_get_depth(entry->info);
 
     uint8_t flag;
