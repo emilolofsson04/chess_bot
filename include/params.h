@@ -2,6 +2,7 @@
 #define PARAMS_H
 
 #define MULTIPV_DEFAULT                   1
+#define HASH_DEFAULT                      16
 
 #define PARAMETER_SCALING                 1024
 
@@ -27,6 +28,7 @@
 
 
 extern int multi_pv;
+extern int hash;
 
 extern int lmr_base;
 extern int lmr_scaling;

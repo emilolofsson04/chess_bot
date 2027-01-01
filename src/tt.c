@@ -1,13 +1,28 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "params.h"
 #include "tt.h"
+#include "bitboards.h"
 
 tt_bucket *TT = NULL;
 uint8_t tt_generation = 0;
-uint64_t TT_SIZE = (1ULL << 19);
+uint64_t TT_SIZE = 0;
+
+void free_tt(void) {
+    free(TT);
+    TT = NULL;
+}
 
 void init_tt(void) {
+    free_tt();
+
+    TT_SIZE = ((uint64_t)hash * (1u << 15)); // 1 << 15 = 32 bytes to Mib
+
+    while (popcount(TT_SIZE) > 1) {
+        pop_lsb(&TT_SIZE);
+    }
+
     TT = calloc(TT_SIZE, sizeof(*TT));
 
      if (TT == NULL) {
@@ -21,10 +36,6 @@ void reset_tt(void) {
     tt_generation = 0;
 }
 
-void free_tt(void) {
-    free(TT);
-    TT = NULL;
-}
 
 int get_hashfull(void) {
 
@@ -73,8 +84,11 @@ inline int probe_tt(GameState *game, int depth, int ply, Score alpha, Score beta
     if (tt_get_depth(entry->info) >= depth) {
 
         Score entry_eval = tt_get_eval(entry->info);
-        if (entry_eval >= MATE_IN_100) entry_eval -= (Score)ply;
-        if (entry_eval <= -MATE_IN_100) entry_eval += (Score)ply;
+
+        if (entry_eval >= MATE_IN_100) 
+            entry_eval -= (Score)ply;
+        if (entry_eval <= -MATE_IN_100) 
+            entry_eval += (Score)ply;
 
         uint8_t eval_flag = tt_get_flag(entry->info);
         if (eval_flag == EXACT) {

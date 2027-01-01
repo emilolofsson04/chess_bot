@@ -3,8 +3,10 @@
 #include <stdio.h>
 #include "params.h"
 #include "search.h"
+#include "tt.h"
 
 int multi_pv                  = MULTIPV_DEFAULT;
+int hash                      = HASH_DEFAULT;
 
 int lmr_base                  = LMR_BASE_DEFAULT;
 int lmr_scaling               = LMR_SCALING_DEFAULT;
@@ -36,6 +38,7 @@ typedef struct {
 
 static const SpinOption spin_options[] = {
     { "MultiPV",                &multi_pv,                  MULTIPV_DEFAULT,                   1, 30   },
+    { "Hash",                   &hash,                      HASH_DEFAULT,                      1, 1024 },
     { "LMRBase",                &lmr_base,                  LMR_BASE_DEFAULT,                  0, 4096 },
     { "LMRScaling",             &lmr_scaling,               LMR_SCALING_DEFAULT,               0, 1024 },
     { "LMRPVReduction",         &lmr_pv_reduction,          LMR_PV_REDUCTION_DEFAULT,          0, 4096 },
@@ -95,6 +98,10 @@ void set_option(char* command) {
 
             if (strncmp(name, "LMR", 3) == 0)
                 init_lmr_table();
+
+            if (strncmp(name, "Hash", 4) == 0)
+                init_tt();
+
 
             return;
         }
