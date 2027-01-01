@@ -136,7 +136,7 @@ inline void store_tt(GameState *game, int depth, int ply, Score initial_alpha, S
         }   
     } else {
         if (depth >= entry_depth - tt_age * 4) {
-            bucket->entries[1] = *entry;
+            bucket->entries[1] = *entry; 
         } else {
             entry = &bucket->entries[1];
         }

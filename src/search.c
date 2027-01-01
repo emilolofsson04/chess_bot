@@ -242,6 +242,7 @@ Score search_node(GameState *game, SearchState *search, int depth, int ply, Scor
     if (!is_pv && probe_tt(game, depth, ply, alpha, beta, &hash_move, &hash_score))
         return hash_score;
 
+
     // NMP - early pruning based on a reduced null move search
     if (static_eval >= 0 && null_prune(game, search, depth, ply, beta, is_pv)) 
         return beta;
@@ -475,6 +476,12 @@ static Move iterative_search(GameState *game, SearchState *search) {
         for (int k = 0; k < multi_pv; k++) {
             write_info(root_list.moves[k].eval, depth, search->seldepth, search->nodes, time_spent, root_list.moves[k].pv_length, root_list.moves[k].pv_line);
         }
+
+        search->result[depth].move = root_list.moves[0].move;
+        search->result[depth].eval = root_list.moves[0].eval;
+
+        if (soft_time_man(search, depth))
+            break;
     }
 
     return best_move;

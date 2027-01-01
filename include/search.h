@@ -30,6 +30,11 @@ typedef struct {
 } SearchArgs;
 
 typedef struct {
+    Move move;
+    Score eval;
+} Result;
+
+typedef struct {
 
     Move pv_table[MAX_PLY][MAX_PLY];
     int pv_length[MAX_PLY];
@@ -48,6 +53,8 @@ typedef struct {
     int seldepth;
 
     int stopped;
+
+    Result result[MAX_PLY];
 
 } SearchState;
 

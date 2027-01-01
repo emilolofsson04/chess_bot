@@ -14,4 +14,8 @@ static inline Time_ns get_time_ns(void) {
 int check_limits(SearchState *search);
 void time_man(GameState *game, SearchState *search, SearchVibes *vibe);
 
+int soft_time_man(SearchState *search, int depth);
+
+
+
 #endif
