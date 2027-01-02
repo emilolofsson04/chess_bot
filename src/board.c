@@ -7,8 +7,10 @@
 #include "board.h"
 #include "bitboards.h"
 #include "zobrist.h"
-#include "nnue.h"
 #include "eval.h"
+#include "nnue.h"
+
+
 
 
 char piece_char(Piece value) {

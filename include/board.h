@@ -26,9 +26,9 @@ typedef struct {
 
     uint8_t phase;
 
-    Score acc[2][64];
+    Score acc[2][128];
 
-    Score acc_history[1024][2][64];
+    Score acc_history[1024][2][128];
     History key_history[1024];
     Move move_history[1024];
 

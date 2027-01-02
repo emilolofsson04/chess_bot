@@ -3,9 +3,9 @@
 
 #include "board.h"
 
-#define HID_SIZE 64
+#define HID_SIZE 128
 #define NUM_FEATURES 768
-#define QA 128
+#define QA 255
 #define QB 64
 #define SCALE 256
 
@@ -21,7 +21,7 @@ typedef struct {
 extern NNUE Nnue;
 
 alignas(64) static const uint8_t nnue_raw_data[] = {
-    #embed "../nnue.bin"
+    #embed "../nnue_128.bin"
 };
 
 
